@@ -80,6 +80,46 @@ int Graph::bfs(int start_id, int res[], int max_res)
     }
     return ct;
 }
+void Graph::dfs_helper(
+    int current,
+    int visited[],
+    int result[],
+    int &ct,
+    int max_result
+)
+{
+    if (ct >= max_result)
+    {
+        return;
+    }
+    visited[current] = 1;
+    result[ct] = vertices[current];
+    ct++;
+
+    for (int i = 0; i < vertex_ct; i++)
+    {
+        if (adjacency[current][i] == 1 && visited[i] == 0)
+        {
+            dfs_helper(i, visited, result, ct, max_result);
+        }
+        if (ct >= max_result)
+        {
+            return;
+        }
+    }
+}
+int Graph::dfs(int start_id, int res[], int max_res)
+{
+    int start = find_vertex(start_id);
+    if (start == -1 || max_res <= 0)
+    {
+        return 0;
+    }
+    int visited[MAX_VERTICES] = {0};
+    int ct = 0;
+    dfs_helper(start, visited, res, ct, max_res);
+    return ct;
+}
 int Graph::get_vertex_ct()
 {
     return vertex_ct;
