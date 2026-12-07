@@ -1,4 +1,5 @@
 #include "dynamic_array.h"
+#include "merge_sort.h"
 DynamicArray::DynamicArray()
 {
     size = 0;
@@ -41,4 +42,15 @@ CrimeCase DynamicArray::get(int index)
 int DynamicArray::get_size()
 {
     return size;
+}
+void DynamicArray::sort(int choice)
+{
+    if (choice < SORT_BY_ID || choice > SORT_BY_PRIORITY)
+    {
+        return;
+    }
+    if (size > 1)
+    {
+        merge_sort(data, 0, size - 1, choice);
+    }
 }

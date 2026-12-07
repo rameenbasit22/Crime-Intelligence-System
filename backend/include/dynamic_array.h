@@ -15,5 +15,6 @@ public:
     void add(CrimeCase crime);
     CrimeCase get(int index);
     int get_size();
+    void sort(int choice);
 };
 #endif
