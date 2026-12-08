@@ -1,5 +1,6 @@
 #include "dynamic_array.h"
 #include "merge_sort.h"
+
 DynamicArray::DynamicArray()
 {
     size = 0;
@@ -13,14 +14,13 @@ DynamicArray::~DynamicArray()
 void DynamicArray::resize()
 {
     capacity = capacity * 2;
-    CrimeCase *arr2 = new CrimeCase[capacity];
+    CrimeCase *data2 = new CrimeCase[capacity];
     for (int i = 0; i < size; i++)
     {
-        arr2[i] = data[i];
+        data2[i] = data[i];
     }
-
     delete[] data;
-    data = arr2;
+    data = data2;
 }
 void DynamicArray::add(CrimeCase crime)
 {
@@ -31,13 +31,21 @@ void DynamicArray::add(CrimeCase crime)
     data[size] = crime;
     size++;
 }
-CrimeCase DynamicArray::get(int index)
+CrimeCase DynamicArray::get(int idx)
 {
-    if (index < 0 || index >= size)
+    if (idx < 0 || idx >= size)
     {
         return CrimeCase{};
     }
-    return data[index];
+    return data[idx];
+}
+void DynamicArray::update(int idx, CrimeCase crime)
+{
+    if (idx < 0 || idx >= size)
+    {
+        return;
+    }
+    data[idx] = crime;
 }
 int DynamicArray::get_size()
 {

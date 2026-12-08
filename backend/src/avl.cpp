@@ -190,3 +190,11 @@ void AVL::delete_tree(Node *node)
     delete_tree(node->right);
     delete node;
 }
+void AVL::update(int case_id, CrimeCase crime)
+{
+    Node *curr = search(root, case_id);
+    if (curr != nullptr)
+    {
+        curr->crime = crime;
+    }
+}

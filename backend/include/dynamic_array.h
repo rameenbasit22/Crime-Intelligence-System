@@ -1,6 +1,7 @@
 #ifndef DYNAMIC_ARRAY_H
 #define DYNAMIC_ARRAY_H
 #include "crime.h"
+
 class DynamicArray
 {
 private:
@@ -14,7 +15,8 @@ public:
     ~DynamicArray();
     void add(CrimeCase crime);
     CrimeCase get(int index);
+    void update(int index, CrimeCase crime);
     int get_size();
-    void sort(int choice);
+    void sort(int option);
 };
 #endif

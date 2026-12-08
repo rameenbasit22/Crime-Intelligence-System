@@ -1,6 +1,7 @@
 #ifndef BST_H
 #define BST_H
 #include "crime.h"
+
 class BST
 {
 private:
@@ -11,14 +12,14 @@ private:
         Node *right;
     };
     Node *root;
-    Node *insert(Node *current, CrimeCase crime);
-    Node *search(Node *current, int case_id);
-    void delete_tree(Node *current);
-
+    Node *insert(Node *curr, CrimeCase crime);
+    Node *search(Node *curr, int case_id);
+    void delete_tree(Node *curr);
 public:
     BST();
     ~BST();
     void insert(CrimeCase crime);
     CrimeCase search(int case_id);
+    void update(int case_id, CrimeCase crime);
 };
 #endif

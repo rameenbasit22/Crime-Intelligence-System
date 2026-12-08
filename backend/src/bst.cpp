@@ -62,3 +62,11 @@ void BST::delete_tree(Node *curr)
     delete_tree(curr->right);
     delete curr;
 }
+void BST::update(int case_id, CrimeCase crime)
+{
+    Node *curr = search(root, case_id);
+    if (curr != nullptr)
+    {
+        curr->crime = crime;
+    }
+}
