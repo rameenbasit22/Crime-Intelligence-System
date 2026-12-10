@@ -6,16 +6,15 @@ bool Storage::save_cases(CrimeManager &manager, const char *filename)
 {
     fstream file(filename, ios::out | ios::binary | ios::trunc);
     if (!file.is_open())
-    {
-        return false;
-    }
+     { 
+          return false;
+     }
     char magic[4] = {'C', 'R', 'I', 'M'};
     int version = 1;
     int ct = manager.get_case_ct();
     file.write(magic, 4);
     file.write((char *)&version, sizeof(version));
     file.write((char *)&ct, sizeof(ct));
-
     for (int i = 0; i < ct; i++)
     {
         CrimeCase crime = manager.get_case(i);
@@ -40,16 +39,17 @@ bool Storage::load_cases(CrimeManager &manager, const char *filename)
 {
     fstream file(filename, ios::in | ios::binary);
     if (!file.is_open())
-    {
-        return false;
-    }
+     {
+           return false;
+     }
     char magic[4];
     int version;
     int ct;
     file.read(magic, 4);
     file.read((char *)&version, sizeof(version));
     file.read((char *)&ct, sizeof(ct));
-    if (magic[0] != 'C' || magic[1] != 'R' ||
+    if (!file.good() ||
+        magic[0] != 'C' || magic[1] != 'R' ||
         magic[2] != 'I' || magic[3] != 'M' ||
         version != 1 || ct < 0 || ct > 100000)
     {
@@ -67,20 +67,166 @@ bool Storage::load_cases(CrimeManager &manager, const char *filename)
         file.read((char *)&crime.severity, sizeof(crime.severity));
         file.read((char *)&crime.priority, sizeof(crime.priority));
         file.read((char *)&crime.active, sizeof(crime.active));
-        if (!file.good())
-        {
-            file.close();
-            return false;
-        }
-        if (!manager.add_case(crime))
+
+        if (!file.good() || !manager.add_case(crime))
         {
             file.close();
             return false;
         }
         if (crime.active == 0)
+         {
+               manager.delete_case(crime.case_id);
+         }
+    }
+    file.close();
+    return true;
+}
+bool Storage::save_suspects(SuspectManager &manager, const char *filename)
+{
+    fstream file(filename, ios::out | ios::binary | ios::trunc);
+    if (!file.is_open())
+      {
+          return false;
+      }
+    char magic[4] = {'S', 'U', 'S', 'C'};
+    int version = 1;
+    int ct = manager.get_suspect_ct();
+    file.write(magic, 4);
+    file.write((char *)&version, sizeof(version));
+    file.write((char *)&ct, sizeof(ct));
+    for (int i = 0; i < ct; i++)
+    {
+        Suspect suspect = manager.get_suspect(i);
+        file.write((char *)&suspect.suspect_id, sizeof(suspect.suspect_id));
+        file.write(suspect.name, sizeof(suspect.name));
+        file.write(suspect.age, sizeof(suspect.age));
+        file.write(suspect.gender, sizeof(suspect.gender));
+        file.write(suspect.address, sizeof(suspect.address));
+        file.write(suspect.description, sizeof(suspect.description));
+        file.write((char *)&suspect.active, sizeof(suspect.active));
+    }
+    if (!file.good())
+    {
+        file.close();
+        return false;
+    }
+    file.close();
+    return true;
+}
+bool Storage::load_suspects(SuspectManager &manager, const char *filename)
+{
+    fstream file(filename, ios::in | ios::binary);
+    if (!file.is_open())
+      {
+          return false;
+      }
+    char magic[4];
+    int version;
+    int ct;
+    file.read(magic, 4);
+    file.read((char *)&version, sizeof(version));
+    file.read((char *)&ct, sizeof(ct));
+    if (!file.good() ||
+        magic[0] != 'S' || magic[1] != 'U' ||
+        magic[2] != 'S' || magic[3] != 'C' ||
+        version != 1 || ct < 0 || ct > 100000)
+    {
+        file.close();
+        return false;
+    }
+    for (int i = 0; i < ct; i++)
+    {
+        Suspect suspect{};
+        file.read((char *)&suspect.suspect_id, sizeof(suspect.suspect_id));
+        file.read(suspect.name, sizeof(suspect.name));
+        file.read(suspect.age, sizeof(suspect.age));
+        file.read(suspect.gender, sizeof(suspect.gender));
+        file.read(suspect.address, sizeof(suspect.address));
+        file.read(suspect.description, sizeof(suspect.description));
+        file.read((char *)&suspect.active, sizeof(suspect.active));
+        if (!file.good() || !manager.add_suspect(suspect))
         {
-            manager.delete_case(crime.case_id);
+            file.close();
+            return false;
         }
+        if (suspect.active == 0)
+          {
+              manager.delete_suspect(suspect.suspect_id);
+          }
+    }
+    file.close();
+    return true;
+}
+bool Storage::save_evidence(EvidenceManager &manager, const char *filename)
+{
+    fstream file(filename, ios::out | ios::binary | ios::trunc);
+    if (!file.is_open())
+     {
+           return false;
+     }
+    char magic[4] = {'E', 'V', 'I', 'D'};
+    int version = 1;
+    int ct = manager.get_evidence_ct();
+    file.write(magic, 4);
+    file.write((char *)&version, sizeof(version));
+    file.write((char *)&ct, sizeof(ct));
+    for (int i = 0; i < ct; i++)
+    {
+        Evidence item = manager.get_evidence(i);
+        file.write((char *)&item.evidence_id, sizeof(item.evidence_id));
+        file.write((char *)&item.case_id, sizeof(item.case_id));
+        file.write(item.evidence_type, sizeof(item.evidence_type));
+        file.write(item.description, sizeof(item.description));
+        file.write(item.date, sizeof(item.date));
+        file.write((char *)&item.active, sizeof(item.active));
+    }
+    if (!file.good())
+    {
+        file.close();
+        return false;
+    }
+    file.close();
+    return true;
+}
+bool Storage::load_evidence(EvidenceManager &manager, const char *filename)
+{
+    fstream file(filename, ios::in | ios::binary);
+    if (!file.is_open())
+      {
+          return false;
+      }
+    char magic[4];
+    int version;
+    int ct;
+    file.read(magic, 4);
+    file.read((char *)&version, sizeof(version));
+    file.read((char *)&ct, sizeof(ct));
+    if (!file.good() ||
+        magic[0] != 'E' || magic[1] != 'V' ||
+        magic[2] != 'I' || magic[3] != 'D' ||
+        version != 1 || ct < 0 || ct > 100000)
+    {
+        file.close();
+        return false;
+    }
+    for (int i = 0; i < ct; i++)
+    {
+        Evidence item{};
+        file.read((char *)&item.evidence_id, sizeof(item.evidence_id));
+        file.read((char *)&item.case_id, sizeof(item.case_id));
+        file.read(item.evidence_type, sizeof(item.evidence_type));
+        file.read(item.description, sizeof(item.description));
+        file.read(item.date, sizeof(item.date));
+        file.read((char *)&item.active, sizeof(item.active));
+        if (!file.good() || !manager.add_evidence(item))
+        {
+            file.close();
+            return false;
+        }
+        if (item.active == 0)
+         {
+               manager.delete_evidence(item.evidence_id);
+         }
     }
     file.close();
     return true;

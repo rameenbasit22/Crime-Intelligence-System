@@ -1,11 +1,17 @@
 #ifndef STORAGE_H
 #define STORAGE_H
 #include "crime_manager.h"
+#include "suspect_manager.h"
+#include "evidence_manager.h"
 
 class Storage
 {
 public:
     static bool save_cases(CrimeManager &manager, const char *filename);
     static bool load_cases(CrimeManager &manager, const char *filename);
+    static bool save_suspects(SuspectManager &manager, const char *filename);
+    static bool load_suspects(SuspectManager &manager, const char *filename);
+    static bool save_evidence(EvidenceManager &manager, const char *filename);
+    static bool load_evidence(EvidenceManager &manager, const char *filename);
 };
 #endif

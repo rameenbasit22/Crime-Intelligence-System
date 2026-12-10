@@ -2,6 +2,8 @@
 #include <cstring>
 #include <limits>
 #include "crime_manager.h"
+#include "suspect_manager.h"
+#include "evidence_manager.h"
 #include "storage.h"
 #include "merge_sort.h"
 using namespace std;
@@ -34,7 +36,7 @@ CrimeCase input_case(int id)
 }
 void display_case(CrimeCase crime)
 {
-    cout <<endl<< "Case ID: " << crime.case_id << endl;
+    cout << endl << "Case ID: " << crime.case_id << endl;
     cout << "Crime Type: " << crime.crime_type << endl;
     cout << "Location: " << crime.location << endl;
     cout << "Date: " << crime.date << endl;
@@ -42,31 +44,125 @@ void display_case(CrimeCase crime)
     cout << "Severity: " << crime.severity << endl;
     cout << "Priority: " << crime.priority << endl;
 }
+Suspect input_suspect(int id)
+{
+    Suspect suspect{};
+    suspect.suspect_id = id;
+
+    cout << "Enter suspect name: ";
+    cin.getline(suspect.name, sizeof(suspect.name));
+
+    cout << "Enter age: ";
+    cin.getline(suspect.age, sizeof(suspect.age));
+
+    cout << "Enter gender: ";
+    cin.getline(suspect.gender, sizeof(suspect.gender));
+
+    cout << "Enter address: ";
+    cin.getline(suspect.address, sizeof(suspect.address));
+
+    cout << "Enter description: ";
+    cin.getline(suspect.description, sizeof(suspect.description));
+
+    suspect.active = 1;
+    return suspect;
+}
+void display_suspect(Suspect suspect)
+{
+    cout << endl << "Suspect ID: " << suspect.suspect_id << endl;
+    cout << "Name: " << suspect.name << endl;
+    cout << "Age: " << suspect.age << endl;
+    cout << "Gender: " << suspect.gender << endl;
+    cout << "Address: " << suspect.address << endl;
+    cout << "Description: " << suspect.description << endl;
+}
+Evidence input_evidence(int id)
+{
+    Evidence item{};
+    item.evidence_id = id;
+    cout << "Enter related case ID: ";
+    cin >> item.case_id;
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+    cout << "Enter evidence type: ";
+    cin.getline(item.evidence_type, sizeof(item.evidence_type));
+
+    cout << "Enter description: ";
+    cin.getline(item.description, sizeof(item.description));
+
+    cout << "Enter date: ";
+    cin.getline(item.date, sizeof(item.date));
+
+    item.active = 1;
+    return item;
+}
+void display_evidence(Evidence item)
+{
+    cout << endl << "Evidence ID: " << item.evidence_id << endl;
+    cout << "Related Case ID: " << item.case_id << endl;
+    cout << "Evidence Type: " << item.evidence_type << endl;
+    cout << "Description: " << item.description << endl;
+    cout << "Date: " << item.date << endl;
+}
 int main()
 {
-    CrimeManager manager;
-    const char *filename = "backend/data/cases.bin";
-    cout << "===== Crime Intelligence System =====" << endl;
-    if (Storage::load_cases(manager, filename))
-    {
-        cout << "Existing cases loaded successfully." << endl;
-    }
-    else
-    {
-        cout << "No existing cases loaded. Starting with an empty system." << endl;
-    }
+    CrimeManager crime_manager;
+    SuspectManager suspect_manager;
+    EvidenceManager evidence_manager;
 
+    const char *case_file = "backend/data/cases.bin";
+    const char *suspect_file = "backend/data/suspects.bin";
+    const char *evidence_file = "backend/data/evidence.bin";
+
+    cout << "===== Crime Intelligence System =====" << endl;
+    if (Storage::load_cases(crime_manager, case_file))
+      {
+          cout << "Existing cases loaded successfully." << endl;
+      }
+    else
+       {
+         cout << "No existing cases loaded." << endl;
+       }
+    if (Storage::load_suspects(suspect_manager, suspect_file))
+       {
+         cout << "Existing suspects loaded successfully." << endl;
+       }
+    else
+        {
+            cout << "No existing suspects loaded." << endl;
+        }
+    if (Storage::load_evidence(evidence_manager, evidence_file))
+        {
+            cout << "Existing evidence loaded successfully." << endl;
+        }
+    else
+        {
+            cout << "No existing evidence loaded." << endl;
+        }
     int choice;
     do
     {
-        cout <<endl<< "===== MAIN MENU =====" << endl;
+        cout << endl << "===== MAIN MENU =====" << endl;
+        cout <<endl<< "--- CASE MANAGEMENT ---" << endl;
         cout << "1. Add Case" << endl;
         cout << "2. Search Case" << endl;
         cout << "3. Update Case" << endl;
         cout << "4. Delete Case" << endl;
         cout << "5. View All Cases" << endl;
         cout << "6. Sort Cases" << endl;
-        cout << "0. Exit" << endl;
+        cout <<endl<< "--- SUSPECT MANAGEMENT ---" << endl;
+        cout << "7. Add Suspect" << endl;
+        cout << "8. Search Suspect" << endl;
+        cout << "9. Update Suspect" << endl;
+        cout << "10. Delete Suspect" << endl;
+        cout << "11. View All Suspects" << endl;
+        cout <<endl<< "--- EVIDENCE MANAGEMENT ---" << endl;
+        cout << "12. Add Evidence" << endl;
+        cout << "13. Search Evidence" << endl;
+        cout << "14. Update Evidence" << endl;
+        cout << "15. Delete Evidence" << endl;
+        cout << "16. View All Evidence" << endl;
+        cout <<endl<< "0. Exit" << endl;
         cout << "Enter your choice: ";
         cin >> choice;
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -77,16 +173,17 @@ int main()
             cout << "Enter case ID: ";
             cin >> id;
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
             CrimeCase crime = input_case(id);
-            if (manager.add_case(crime))
+            if (crime_manager.add_case(crime))
             {
-                Storage::save_cases(manager, filename);
+                Storage::save_cases(crime_manager, case_file);
                 cout << "Case added and saved successfully." << endl;
             }
             else
-            {
-                cout << "Case could not be added. ID may already exist." << endl;
-            }
+                {
+                    cout << "Case could not be added. ID may already exist." << endl;
+                }
         }
         else if (choice == 2)
         {
@@ -94,15 +191,16 @@ int main()
             cout << "Enter case ID: ";
             cin >> id;
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            CrimeCase crime = manager.search_case(id);
+
+            CrimeCase crime = crime_manager.search_case(id);
             if (crime.case_id != 0)
-            {
-                display_case(crime);
-            }
+                {
+                    display_case(crime);
+                }
             else
-            {
-                cout << "Case not found." << endl;
-            }
+                {
+                    cout << "Case not found." << endl;
+                }
         }
         else if (choice == 3)
         {
@@ -110,24 +208,23 @@ int main()
             cout << "Enter case ID to update: ";
             cin >> id;
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            CrimeCase existing = manager.search_case(id);
-            if (existing.case_id == 0)
-            {
-                cout << "Case not found." << endl;
-            }
+
+            if (crime_manager.search_case(id).case_id == 0)
+                {
+                    cout << "Case not found." << endl;
+                }
             else
             {
                 cout << "Enter updated case details:" << endl;
                 CrimeCase updated = input_case(id);
-                if (manager.update_case(id, updated))
+
+                if (crime_manager.update_case(id, updated))
                 {
-                    Storage::save_cases(manager, filename);
+                    Storage::save_cases(crime_manager, case_file);
                     cout << "Case updated and saved successfully." << endl;
                 }
                 else
-                {
                     cout << "Case update failed." << endl;
-                }
             }
         }
         else if (choice == 4)
@@ -136,32 +233,32 @@ int main()
             cout << "Enter case ID to delete: ";
             cin >> id;
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            if (manager.delete_case(id))
+
+            if (crime_manager.delete_case(id))
             {
-                Storage::save_cases(manager, filename);
+                Storage::save_cases(crime_manager, case_file);
                 cout << "Case deleted and saved successfully." << endl;
             }
             else
-            {
-                cout << "Case not found." << endl;
-            }
+                {
+                    cout << "Case not found." << endl;
+                }
         }
         else if (choice == 5)
         {
-            if (manager.get_active_case_ct() == 0)
-            {
-                cout << "No active cases available." << endl;
-            }
+            if (crime_manager.get_active_case_ct() == 0)
+                {
+                    cout << "No active cases available." << endl;
+                }
             else
             {
-                for (int i = 0; i < manager.get_case_ct(); i++)
+                for (int i = 0; i < crime_manager.get_case_ct(); i++)
                 {
-                    CrimeCase crime = manager.get_case(i);
-
+                    CrimeCase crime = crime_manager.get_case(i);
                     if (crime.active == 1)
-                    {
-                        display_case(crime);
-                    }
+                        {
+                            display_case(crime);
+                        }
                 }
             }
         }
@@ -174,14 +271,212 @@ int main()
             cout << "Enter sorting choice: ";
             cin >> sort_choice;
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
             if (sort_choice >= 1 && sort_choice <= 3)
             {
-                manager.sort_cases(sort_choice);
+                crime_manager.sort_cases(sort_choice);
                 cout << "Cases sorted successfully." << endl;
             }
             else
+                {
+                    cout << "Invalid sorting choice." << endl;
+                }
+        }
+        else if (choice == 7)
+        {
+            int id;
+            cout << "Enter suspect ID: ";
+            cin >> id;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            Suspect suspect = input_suspect(id);
+            if (suspect_manager.add_suspect(suspect))
             {
-                cout << "Invalid sorting choice." << endl;
+                Storage::save_suspects(suspect_manager, suspect_file);
+                cout << "Suspect added and saved successfully." << endl;
+            }
+            else
+                {
+                    cout << "Suspect could not be added. ID may already exist." << endl;
+                }
+        }
+        else if (choice == 8)
+        {
+            int id;
+            cout << "Enter suspect ID: ";
+            cin >> id;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            Suspect suspect = suspect_manager.search_suspect(id);
+
+            if (suspect.suspect_id != 0)
+                {
+                    display_suspect(suspect);
+                }
+            else
+                {
+                    cout << "Suspect not found." << endl;
+                }
+        }
+        else if (choice == 9)
+        {
+            int id;
+            cout << "Enter suspect ID to update: ";
+            cin >> id;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            if (suspect_manager.search_suspect(id).suspect_id == 0)
+                {
+                    cout << "Suspect not found." << endl;
+                }
+            else
+            {
+                cout << "Enter updated suspect details:" << endl;
+                Suspect updated = input_suspect(id);
+
+                if (suspect_manager.update_suspect(id, updated))
+                {
+                    Storage::save_suspects(suspect_manager, suspect_file);
+                    cout << "Suspect updated and saved successfully." << endl;
+                }
+                else
+                    {
+                        cout << "Suspect update failed." << endl;
+                    }
+            }
+        }
+        else if (choice == 10)
+        {
+            int id;
+            cout << "Enter suspect ID to delete: ";
+            cin >> id;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            if (suspect_manager.delete_suspect(id))
+            {
+                Storage::save_suspects(suspect_manager, suspect_file);
+                cout << "Suspect deleted and saved successfully." << endl;
+            }
+            else
+                {
+                    cout << "Suspect not found." << endl;
+                }
+        }
+        else if (choice == 11)
+        {
+            if (suspect_manager.get_active_suspect_ct() == 0)
+                {
+                    cout << "No active suspects available." << endl;
+                }
+            else
+            {
+                for (int i = 0; i < suspect_manager.get_suspect_ct(); i++)
+                {
+                    Suspect suspect = suspect_manager.get_suspect(i);
+
+                    if (suspect.active == 1)
+                        {
+                            display_suspect(suspect);
+                        }
+                }
+            }
+        }
+        else if (choice == 12)
+        {
+            int id;
+            cout << "Enter evidence ID: ";
+            cin >> id;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            Evidence item = input_evidence(id);
+            if (evidence_manager.add_evidence(item))
+            {
+                Storage::save_evidence(evidence_manager, evidence_file);
+                cout << "Evidence added and saved successfully." << endl;
+            }
+            else
+                {
+                    cout << "Evidence could not be added. Check the IDs." << endl;
+                }
+        }
+        else if (choice == 13)
+        {
+            int id;
+            cout << "Enter evidence ID: ";
+            cin >> id;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            Evidence item = evidence_manager.search_evidence(id);
+            if (item.evidence_id != 0)
+                {
+                    display_evidence(item);
+                }
+            else
+                {
+                    cout << "Evidence not found." << endl;
+                }
+        }
+        else if (choice == 14)
+        {
+            int id;
+            cout << "Enter evidence ID to update: ";
+            cin >> id;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            if (evidence_manager.search_evidence(id).evidence_id == 0)
+                {
+                    cout << "Evidence not found." << endl;
+                }
+            else
+            {
+                cout << "Enter updated evidence details:" << endl;
+                Evidence updated = input_evidence(id);
+
+                if (evidence_manager.update_evidence(id, updated))
+                {
+                    Storage::save_evidence(evidence_manager, evidence_file);
+                    cout << "Evidence updated and saved successfully." << endl;
+                }
+                else
+                    {
+                        cout << "Evidence update failed." << endl;
+                    }
+            }
+        }
+        else if (choice == 15)
+        {
+            int id;
+            cout << "Enter evidence ID to delete: ";
+            cin >> id;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            if (evidence_manager.delete_evidence(id))
+            {
+                Storage::save_evidence(evidence_manager, evidence_file);
+                cout << "Evidence deleted and saved successfully." << endl;
+            }
+            else
+                {
+                    cout << "Evidence not found." << endl;
+                }
+        }
+        else if (choice == 16)
+        {
+            if (evidence_manager.get_active_evidence_ct() == 0)
+                {
+                    cout << "No active evidence available." << endl;
+                }
+            else
+            {
+                for (int i = 0; i < evidence_manager.get_evidence_ct(); i++)
+                {
+                    Evidence item = evidence_manager.get_evidence(i);
+
+                    if (item.active == 1)
+                        {
+                            display_evidence(item);
+                        }
+                }
             }
         }
         else if (choice == 0)
