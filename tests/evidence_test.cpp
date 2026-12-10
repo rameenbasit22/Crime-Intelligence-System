@@ -16,33 +16,29 @@ Evidence create_evidence(int id, int case_id, const char *type)
 int main()
 {
     EvidenceManager manager;
-    manager.add_evidence(create_evidence(1, 101, "CCTV"));
-    manager.add_evidence(create_evidence(2, 101, "Fingerprint"));
-    manager.add_evidence(create_evidence(3, 102, "Document"));
-    cout << "Initial evidence count: "<< manager.get_active_evidence_ct() << endl;
+    manager.add_evidence(create_evidence(1, 101, "Fingerprint"));
+    manager.add_evidence(create_evidence(2, 101, "CCTV"));
+    manager.add_evidence(create_evidence(3, 102, "DNA"));
+    cout << "Initial evidence count: " << manager.get_active_evidence_ct() << endl;
+
+    Evidence updated = create_evidence(2, 101, "DNA");
+    if (manager.update_evidence(2, updated))
+    {
+       cout << "Evidence 2 updated successfully." << endl;
+    }  
+    cout << "Updated evidence type: "<< manager.search_evidence(2).evidence_type << endl;
+
+    if (manager.delete_evidence(3))
+    { 
+          cout << "Evidence 3 deleted successfully." << endl;
+    }
     
-    bool updated = manager.update_evidence(2, create_evidence(2, 101, "DNA"));
-    if (updated)
-    {
-        cout << "Evidence 2 updated successfully." << endl;
+    Evidence missing = manager.search_evidence(3);
+    if (missing.evidence_id == 0)
+    {   
+         cout << "Deleted evidence search: Evidence not found." << endl;
     }
-
-    Evidence found = manager.search_evidence(2);
-    cout << "Updated evidence type: "<< found.evidence_type << endl;
-
-    bool deleted = manager.delete_evidence(3);
-    if (deleted)
-    {
-        cout << "Evidence 3 deleted successfully." << endl;
-    }
-
-    Evidence deleted_item = manager.search_evidence(3);
-    if (deleted_item.evidence_id == 0)
-    {
-        cout << "Deleted evidence search: Evidence not found." << endl;
-    }
-
-    cout << "Total stored evidence: "<< manager.get_evidence_ct() << endl;
-    cout << "Active evidence count: "<< manager.get_active_evidence_ct() << endl;
+    cout << "Total stored evidence: " << manager.get_evidence_ct() << endl;
+    cout << "Active evidence count: " << manager.get_active_evidence_ct() << endl;
     return 0;
 }

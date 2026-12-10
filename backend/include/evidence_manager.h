@@ -10,6 +10,7 @@ private:
     int capacity;
     void resize();
     int find_idx(int evidence_id);
+
 public:
     EvidenceManager();
     ~EvidenceManager();

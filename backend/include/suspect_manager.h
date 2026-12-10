@@ -10,6 +10,7 @@ private:
     int capacity;
     void resize();
     int suspect_idx(int suspect_id);
+
 public:
     SuspectManager();
     ~SuspectManager();
