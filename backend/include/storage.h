@@ -3,6 +3,7 @@
 #include "crime_manager.h"
 #include "suspect_manager.h"
 #include "evidence_manager.h"
+#include "relationship.h"
 
 class Storage
 {
@@ -13,5 +14,7 @@ public:
     static bool load_suspects(SuspectManager &manager, const char *filename);
     static bool save_evidence(EvidenceManager &manager, const char *filename);
     static bool load_evidence(EvidenceManager &manager, const char *filename);
+    static bool save_relationships(RelationshipManager &manager, const char *filename);
+    static bool load_relationships(RelationshipManager &manager, const char *filename);
 };
 #endif

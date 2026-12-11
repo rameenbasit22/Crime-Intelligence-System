@@ -5,9 +5,9 @@
 #include "suspect_manager.h"
 #include "evidence_manager.h"
 #include "storage.h"
+#include "relationship.h"
 #include "merge_sort.h"
 using namespace std;
-
 CrimeCase input_case(int id)
 {
     CrimeCase crime{};
@@ -109,10 +109,12 @@ int main()
     CrimeManager crime_manager;
     SuspectManager suspect_manager;
     EvidenceManager evidence_manager;
+    RelationshipManager relationship_manager;
 
     const char *case_file = "backend/data/cases.bin";
     const char *suspect_file = "backend/data/suspects.bin";
     const char *evidence_file = "backend/data/evidence.bin";
+    const char *relationship_file = "backend/data/relationships.bin";
 
     cout << "===== Crime Intelligence System =====" << endl;
     if (Storage::load_cases(crime_manager, case_file))
@@ -139,6 +141,25 @@ int main()
         {
             cout << "No existing evidence loaded." << endl;
         }
+
+    for (int i = 0; i < suspect_manager.get_suspect_ct(); i++)
+    {
+        Suspect suspect = suspect_manager.get_suspect(i);
+        if (suspect.active == 1)
+           {
+             relationship_manager.add_suspect(suspect.suspect_id);
+           }
+    }
+
+    if (Storage::load_relationships(relationship_manager, relationship_file))
+        {
+            cout << "Existing relationships loaded successfully." << endl;
+        }
+    else
+        {
+            cout << "No existing relationships loaded." << endl;
+        }
+
     int choice;
     do
     {
@@ -162,6 +183,11 @@ int main()
         cout << "14. Update Evidence" << endl;
         cout << "15. Delete Evidence" << endl;
         cout << "16. View All Evidence" << endl;
+        cout <<endl<< "--- RELATIONSHIP NETWORK ---" << endl;
+        cout << "17. Add Relationship" << endl;
+        cout << "18. Find Connections (BFS)" << endl;
+        cout << "19. Explore Connections (DFS)" << endl;
+        cout << "20. Display Network Suspect Count" << endl;
         cout <<endl<< "0. Exit" << endl;
         cout << "Enter your choice: ";
         cin >> choice;
@@ -224,7 +250,9 @@ int main()
                     cout << "Case updated and saved successfully." << endl;
                 }
                 else
-                    cout << "Case update failed." << endl;
+                    {
+                        cout << "Case update failed." << endl;
+                    }
             }
         }
         else if (choice == 4)
@@ -292,6 +320,7 @@ int main()
             Suspect suspect = input_suspect(id);
             if (suspect_manager.add_suspect(suspect))
             {
+                relationship_manager.add_suspect(id);
                 Storage::save_suspects(suspect_manager, suspect_file);
                 cout << "Suspect added and saved successfully." << endl;
             }
@@ -471,13 +500,104 @@ int main()
                 for (int i = 0; i < evidence_manager.get_evidence_ct(); i++)
                 {
                     Evidence item = evidence_manager.get_evidence(i);
-
                     if (item.active == 1)
                         {
                             display_evidence(item);
                         }
                 }
             }
+        }
+        else if (choice == 17)
+        {
+            int id1, id2;
+            cout << "Enter first suspect ID: ";
+            cin >> id1;
+            cout << "Enter second suspect ID: ";
+            cin >> id2;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            Suspect first = suspect_manager.search_suspect(id1);
+            Suspect second = suspect_manager.search_suspect(id2);
+
+            if (first.suspect_id == 0 || second.suspect_id == 0)
+            {
+                cout << "Both suspects must exist and be active." << endl;
+            }
+            else if (id1 == id2)
+            {
+                cout << "A suspect cannot be connected to themselves." << endl;
+            }
+            else
+            {
+                int old_edge_ct = relationship_manager.get_edge_ct();
+                relationship_manager.add_relationship(id1, id2);
+                if (relationship_manager.get_edge_ct() > old_edge_ct)
+                {
+                    if (Storage::save_relationships(relationship_manager, relationship_file))
+                        {
+                            cout << "Relationship added and saved successfully." << endl;
+                        }
+                    else
+                        {
+                            cout << "Relationship added, but saving failed." << endl;
+                        }
+                }
+                else
+                {
+                    cout << "Relationship already exists or network is full." << endl;
+                }
+            }
+        }
+        else if (choice == 18 || choice == 19)
+        {
+            int id;
+            int res[100];
+
+            cout << "Enter suspect ID: ";
+            cin >> id;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            if (suspect_manager.search_suspect(id).suspect_id == 0)
+            {
+                cout << "Active suspect not found." << endl;
+            }
+            else
+            {
+                int ct;
+                if (choice == 18)
+                    {
+                        ct = relationship_manager.find_connections(id, res, 100);
+                    }
+                else
+                    {
+                        ct = relationship_manager.explore_connections(id, res, 100);
+                    }
+
+                if (ct == 0)
+                    {
+                        cout << "No connections found." << endl;
+                    }
+                else
+                {
+                    if (choice == 18)
+                        {
+                            cout << "BFS connections: ";
+                        }
+                    else
+                        {
+                            cout << "DFS connections: ";
+                        }
+                    for (int i = 0; i < ct; i++)
+                        {
+                            cout << res[i] << " ";
+                        }
+                    cout << endl;
+                }
+            }
+        }
+        else if (choice == 20)
+        {
+            cout << "Total suspects in network: "<< relationship_manager.get_suspect_ct() << endl;
         }
         else if (choice == 0)
         {
