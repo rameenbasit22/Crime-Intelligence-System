@@ -231,24 +231,31 @@ bool Storage::load_evidence(EvidenceManager &manager, const char *filename)
     file.close();
     return true;
 }
+
 bool Storage::save_relationships(RelationshipManager &manager, const char *filename)
 {
     fstream file(filename, ios::out | ios::binary | ios::trunc);
     if (!file.is_open())
-       {
-         return false;
-       }
+    {
+        return false;
+    }
     char magic[4] = {'R', 'E', 'L', 'A'};
-    int version = 1;
+    int version = 2;
     int ct = manager.get_edge_ct();
     file.write(magic, 4);
     file.write((char *)&version, sizeof(version));
     file.write((char *)&ct, sizeof(ct));
+
     for (int i = 0; i < ct; i++)
     {
-        int id1 = manager.get_edge_suspect1(i);
-        int id2 = manager.get_edge_suspect2(i);
+        int type1 = manager.get_edge_type1(i);
+        int id1 = manager.get_edge_id1(i);
+        int type2 = manager.get_edge_type2(i);
+        int id2 = manager.get_edge_id2(i);
+
+        file.write((char *)&type1, sizeof(type1));
         file.write((char *)&id1, sizeof(id1));
+        file.write((char *)&type2, sizeof(type2));
         file.write((char *)&id2, sizeof(id2));
     }
     if (!file.good())
@@ -263,35 +270,62 @@ bool Storage::load_relationships(RelationshipManager &manager, const char *filen
 {
     fstream file(filename, ios::in | ios::binary);
     if (!file.is_open())
-       {
-         return false;
-       }
+    {
+        return false;
+    }
     char magic[4];
     int version;
     int ct;
+
     file.read(magic, 4);
     file.read((char *)&version, sizeof(version));
     file.read((char *)&ct, sizeof(ct));
+
     if (!file.good() ||
         magic[0] != 'R' || magic[1] != 'E' ||
         magic[2] != 'L' || magic[3] != 'A' ||
-        version != 1 || ct < 0 || ct > 200)
+        (version != 1 && version != 2) ||
+        ct < 0 || ct > 200)
     {
         file.close();
         return false;
     }
     for (int i = 0; i < ct; i++)
     {
+        int type1 = SUSPECT_NODE;
         int id1;
+        int type2 = SUSPECT_NODE;
         int id2;
-        file.read((char *)&id1, sizeof(id1));
-        file.read((char *)&id2, sizeof(id2));
-        if (!file.good() || id1 <= 0 || id2 <= 0 || id1 == id2)
+
+        if (version == 1)
+        {
+            file.read((char *)&id1, sizeof(id1));
+            file.read((char *)&id2, sizeof(id2));
+        }
+        else
+        {
+            file.read((char *)&type1, sizeof(type1));
+            file.read((char *)&id1, sizeof(id1));
+            file.read((char *)&type2, sizeof(type2));
+            file.read((char *)&id2, sizeof(id2));
+        }
+
+        if (!file.good() ||
+            type1 < SUSPECT_NODE || type1 > EVIDENCE_NODE ||
+            type2 < SUSPECT_NODE || type2 > EVIDENCE_NODE ||
+            id1 <= 0 || id2 <= 0 ||
+            (type1 == type2 && id1 == id2))
         {
             file.close();
             return false;
         }
-        manager.add_relationship(id1, id2);
+
+        manager.add_relationship(
+            (NodeType)type1,
+            id1,
+            (NodeType)type2,
+            id2
+        );
     }
     file.close();
     return true;

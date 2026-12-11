@@ -1,31 +1,31 @@
 #include "graph.h"
-
 Graph::Graph()
 {
     vertex_ct = 0;
     for (int i = 0; i < MAX_VERTICES; i++)
     {
-        vertices[i] = 0;
+        vertices[i].type = SUSPECT_NODE;
+        vertices[i].id = 0;
         for (int j = 0; j < MAX_VERTICES; j++)
         {
             adjacency[i][j] = 0;
         }
     }
 }
-int Graph::find_vertex(int id)
+int Graph::find_vertex(NodeType type, int id)
 {
     for (int i = 0; i < vertex_ct; i++)
     {
-        if (vertices[i] == id)
+        if (vertices[i].type == type && vertices[i].id == id)
         {
             return i;
         }
     }
     return -1;
 }
-void Graph::add_vertex(int id)
+void Graph::add_vertex(NodeType type, int id)
 {
-    if (find_vertex(id) != -1)
+    if (id <= 0 || find_vertex(type, id) != -1)
     {
         return;
     }
@@ -33,23 +33,24 @@ void Graph::add_vertex(int id)
     {
         return;
     }
-    vertices[vertex_ct] = id;
+    vertices[vertex_ct].type = type;
+    vertices[vertex_ct].id = id;
     vertex_ct++;
 }
-void Graph::add_edge(int id1, int id2)
+void Graph::add_edge(NodeType type1, int id1, NodeType type2, int id2)
 {
-    int idx1 = find_vertex(id1);
-    int idx2 = find_vertex(id2);
-    if (idx1 == -1 || idx2 == -1)
+    int idx1 = find_vertex(type1, id1);
+    int idx2 = find_vertex(type2, id2);
+    if (idx1 == -1 || idx2 == -1 || idx1 == idx2)
     {
         return;
     }
     adjacency[idx1][idx2] = 1;
     adjacency[idx2][idx1] = 1;
 }
-int Graph::bfs(int start_id, int res[], int max_res)
+int Graph::bfs(NodeType type, int id, GraphNode res[], int max_res)
 {
-    int start = find_vertex(start_id);
+    int start = find_vertex(type, id);
     if (start == -1 || max_res <= 0)
     {
         return 0;
@@ -60,12 +61,10 @@ int Graph::bfs(int start_id, int res[], int max_res)
     int rear = 0;
     int ct = 0;
     visited[start] = 1;
-    queue[rear] = start;
-    rear++;
+    queue[rear++] = start;
     while (front < rear && ct < max_res)
     {
-        int curr = queue[front];
-        front++;
+        int curr = queue[front++];
         res[ct] = vertices[curr];
         ct++;
         for (int i = 0; i < vertex_ct; i++)
@@ -73,8 +72,7 @@ int Graph::bfs(int start_id, int res[], int max_res)
             if (adjacency[curr][i] == 1 && visited[i] == 0)
             {
                 visited[i] = 1;
-                queue[rear] = i;
-                rear++;
+                queue[rear++] = i;
             }
         }
     }
@@ -83,34 +81,33 @@ int Graph::bfs(int start_id, int res[], int max_res)
 void Graph::dfs_helper(
     int current,
     int visited[],
-    int result[],
+    GraphNode res[],
     int &ct,
-    int max_result
+    int max_res
 )
 {
-    if (ct >= max_result)
+    if (ct >= max_res)
     {
         return;
     }
     visited[current] = 1;
-    result[ct] = vertices[current];
+    res[ct] = vertices[current];
     ct++;
-
     for (int i = 0; i < vertex_ct; i++)
     {
         if (adjacency[current][i] == 1 && visited[i] == 0)
         {
-            dfs_helper(i, visited, result, ct, max_result);
+            dfs_helper(i, visited, res, ct, max_res);
         }
-        if (ct >= max_result)
+        if (ct >= max_res)
         {
             return;
         }
     }
 }
-int Graph::dfs(int start_id, int res[], int max_res)
+int Graph::dfs(NodeType type, int id, GraphNode res[], int max_res)
 {
-    int start = find_vertex(start_id);
+    int start = find_vertex(type, id);
     if (start == -1 || max_res <= 0)
     {
         return 0;

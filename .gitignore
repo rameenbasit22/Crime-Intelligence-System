@@ -1,0 +1,15 @@
+
+# Executable files
+*.exe
+
+# Object files
+*.o
+
+# Runtime binary data
+/backend/data/*.bin
+
+# VS Code workspace settings
+.vscode/
+
+# Temporary files
+*.tmp
