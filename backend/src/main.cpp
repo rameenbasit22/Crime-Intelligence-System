@@ -389,12 +389,13 @@ int main()
             cout << "1. Sort by ID" << endl;
             cout << "2. Sort by Severity" << endl;
             cout << "3. Sort by Priority" << endl;
+            cout << "4. Sort by Date" << endl;
             cout << "Enter sorting choice: ";
 
             cin >> sort_choice;
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
-            if (sort_choice >= 1 && sort_choice <= 3)
+            if (sort_choice >= 1 && sort_choice <= 4)
             {
                 crime_manager.sort_cases(sort_choice);
                 cout << "Cases sorted successfully." << endl;

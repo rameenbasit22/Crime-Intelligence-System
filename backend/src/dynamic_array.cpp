@@ -53,7 +53,7 @@ int DynamicArray::get_size()
 }
 void DynamicArray::sort(int choice)
 {
-    if (choice < SORT_BY_ID || choice > SORT_BY_PRIORITY)
+    if (choice < SORT_BY_ID || choice > SORT_BY_DATE)
     {
         return;
     }

@@ -1,4 +1,5 @@
 #include "merge_sort.h"
+
 int get_value(CrimeCase crime, int choice)
 {
     if (choice == SORT_BY_ID)
@@ -13,6 +14,33 @@ int get_value(CrimeCase crime, int choice)
     {
         return crime.priority;
     }
+}
+bool compare_date(CrimeCase first, CrimeCase second)
+{
+    for (int i = 0; i < 16; i++)
+    {
+        if (first.date[i] < second.date[i])
+        {
+            return true;
+        }
+        else if (first.date[i] > second.date[i])
+        {
+            return false;
+        }
+        else if (first.date[i] == '\0')
+        {
+            return true;
+        }
+    }
+    return true;
+}
+bool comes_before_or_equal(CrimeCase first, CrimeCase second, int choice)
+{
+    if (choice == SORT_BY_DATE)
+    {
+        return compare_date(first, second);
+    }
+    return get_value(first, choice) <= get_value(second, choice);
 }
 void merge(CrimeCase arr[], int left, int mid, int right, int choice)
 {
@@ -33,7 +61,7 @@ void merge(CrimeCase arr[], int left, int mid, int right, int choice)
     int k = left;
     while (i < n1 && j < n2)
     {
-        if (get_value(left_arr[i], choice) <= get_value(right_arr[j], choice))
+        if (comes_before_or_equal(left_arr[i], right_arr[j], choice))
         {
             arr[k] = left_arr[i];
             i++;
