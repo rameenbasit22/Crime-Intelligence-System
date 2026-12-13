@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crime Intelligence System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Crime Intelligence System</h1>
+        <p>Crime Investigation Dashboard</p>
+    </header>
+
+    <nav>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#cases">Cases</a>
+        <a href="#suspects">Suspects</a>
+        <a href="#evidence">Evidence</a>
+        <a href="#relationships">Relationships</a>
+    </nav>
+
+    <main id="dashboard">
+
+        <h2>Dashboard Overview</h2>
+
+        <section class="cards">
+            <div class="card">
+                <h3>Total Cases</h3>
+                <p id="totalCases">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Active Cases</h3>
+                <p id="activeCases">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Total Suspects</h3>
+                <p id="totalSuspects">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Total Evidence</h3>
+                <p id="totalEvidence">0</p>
+            </div>
+        </section>
+
+        <section id="cases">
+            <h2>Crime Cases</h2>
+            <p>View and manage crime case records.</p>
+            <div id="caseList"></div>
+        </section>
+
+        <section id="suspects">
+            <h2>Suspects</h2>
+            <p>View suspect information and records.</p>
+            <div id="suspectList"></div>
+        </section>
+
+        <section id="evidence">
+            <h2>Evidence</h2>
+            <p>View collected evidence records.</p>
+            <div id="evidenceList"></div>
+        </section>
+
+        <section id="relationships">
+            <h2>Relationship Network</h2>
+            <p>Explore connections between cases, suspects and evidence.</p>
+            <div id="relationshipList"></div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Crime Intelligence System | DSA Final Project</p>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
