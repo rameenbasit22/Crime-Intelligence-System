@@ -261,7 +261,13 @@ int main()
         }
     }
 
-    if (Storage::load_relationships(relationship_manager, relationship_file))
+    if (Storage::load_relationships(
+    relationship_manager,
+    crime_manager,
+    suspect_manager,
+    evidence_manager,
+    relationship_file
+))
     {
         cout << "Existing relationships loaded successfully." << endl;
     }

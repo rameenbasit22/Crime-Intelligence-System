@@ -18,8 +18,13 @@ public:
     static bool load_evidence(EvidenceManager &manager, const char *filename);
 
     static bool save_relationships(RelationshipManager &manager, const char *filename);
-    static bool load_relationships(RelationshipManager &manager, const char *filename);
-
+    static bool load_relationships(
+    RelationshipManager &manager,
+    CrimeManager &crime_manager,
+    SuspectManager &suspect_manager,
+    EvidenceManager &evidence_manager,
+    const char *filename
+    );
     static bool append_index(int record_type, int record_id, long long file_position, bool active,
     const char *filename);
 };

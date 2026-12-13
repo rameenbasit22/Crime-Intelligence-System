@@ -268,7 +268,13 @@ bool Storage::save_relationships(RelationshipManager &manager, const char *filen
     file.close();
     return true;
 }
-bool Storage::load_relationships(RelationshipManager &manager, const char *filename)
+bool Storage::load_relationships(
+    RelationshipManager &manager,
+    CrimeManager &crime_manager,
+    SuspectManager &suspect_manager,
+    EvidenceManager &evidence_manager,
+    const char *filename
+)
 {
     fstream file(filename, ios::in | ios::binary);
     if (!file.is_open())
@@ -322,12 +328,43 @@ bool Storage::load_relationships(RelationshipManager &manager, const char *filen
             return false;
         }
 
-        manager.add_relationship(
-            (NodeType)type1,
-            id1,
-            (NodeType)type2,
-            id2
-        );
+        bool first_exists = false;
+        bool second_exists = false;
+
+if (type1 == SUSPECT_NODE)
+{
+    first_exists = suspect_manager.search_suspect(id1).suspect_id != 0;
+}
+else if (type1 == CASE_NODE)
+{
+    first_exists = crime_manager.search_case(id1).case_id != 0;
+}
+else if (type1 == EVIDENCE_NODE)
+{
+    first_exists = evidence_manager.search_evidence(id1).evidence_id != 0;
+}
+
+if (type2 == SUSPECT_NODE)
+{
+    second_exists = suspect_manager.search_suspect(id2).suspect_id != 0;
+}
+else if (type2 == CASE_NODE)
+{
+    second_exists = crime_manager.search_case(id2).case_id != 0;
+}
+else if (type2 == EVIDENCE_NODE)
+{
+    second_exists = evidence_manager.search_evidence(id2).evidence_id != 0;
+}
+if (first_exists && second_exists)
+{
+    manager.add_relationship(
+        (NodeType)type1,
+        id1,
+        (NodeType)type2,
+        id2
+    );
+}
     }
     file.close();
     return true;
