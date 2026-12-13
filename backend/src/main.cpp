@@ -155,7 +155,42 @@ void display_node(GraphNode node)
         cout << "Evidence " << node.id;
     }
 }
-
+void update_case_index(CrimeManager &manager, const char *index_file)
+{
+    for (int i = 0; i < manager.get_case_ct(); i++)
+    {
+        CrimeCase crime = manager.get_case(i);
+        long long position = 12 + (long long)i * 381;
+        Storage::append_index(
+            1, crime.case_id, position,
+            crime.active == 1, index_file
+        );
+    }
+}
+void update_suspect_index(SuspectManager &manager, const char *index_file)
+{
+    for (int i = 0; i < manager.get_suspect_ct(); i++)
+    {
+        Suspect suspect = manager.get_suspect(i);
+        long long position = 12 + (long long)i * 477;
+        Storage::append_index(
+            2, suspect.suspect_id, position,
+            suspect.active == 1, index_file
+        );
+    }
+}
+void update_evidence_index(EvidenceManager &manager, const char *index_file)
+{
+    for (int i = 0; i < manager.get_evidence_ct(); i++)
+    {
+        Evidence item = manager.get_evidence(i);
+        long long position = 12 + (long long)i * 313;
+        Storage::append_index(
+            3, item.evidence_id, position,
+            item.active == 1, index_file
+        );
+    }
+}
 int main()
 {
     CrimeManager crime_manager;
@@ -167,7 +202,7 @@ int main()
     const char *suspect_file = "backend/data/suspects.bin";
     const char *evidence_file = "backend/data/evidence.bin";
     const char *relationship_file = "backend/data/relationships.bin";
-
+    const char *index_file = "backend/data/index.bin";
     cout << "===== Crime Intelligence System =====" << endl;
 
     if (Storage::load_cases(crime_manager, case_file))
@@ -290,7 +325,7 @@ int main()
             {
                 relationship_manager.add_case(id);
                 Storage::save_cases(crime_manager, case_file);
-
+                update_case_index(crime_manager, index_file);
                 cout << "Case added and saved successfully." << endl;
             }
             else
@@ -337,6 +372,7 @@ int main()
                 if (crime_manager.update_case(id, updated))
                 {
                     Storage::save_cases(crime_manager, case_file);
+                    update_case_index(crime_manager, index_file);
                     cout << "Case updated and saved successfully." << endl;
                 }
                 else
@@ -356,6 +392,7 @@ int main()
             if (crime_manager.delete_case(id))
             {
                 Storage::save_cases(crime_manager, case_file);
+                update_case_index(crime_manager, index_file);
                 cout << "Case deleted and saved successfully." << endl;
             }
             else
@@ -374,7 +411,6 @@ int main()
                 for (int i = 0; i < crime_manager.get_case_ct(); i++)
                 {
                     CrimeCase crime = crime_manager.get_case(i);
-
                     if (crime.active == 1)
                     {
                         display_case(crime);
@@ -414,12 +450,11 @@ int main()
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
             Suspect suspect = input_suspect(id);
-
             if (suspect_manager.add_suspect(suspect))
             {
                 relationship_manager.add_suspect(id);
                 Storage::save_suspects(suspect_manager, suspect_file);
-
+                update_suspect_index(suspect_manager, index_file);
                 cout << "Suspect added and saved successfully." << endl;
             }
             else
@@ -436,7 +471,6 @@ int main()
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
             Suspect suspect = suspect_manager.search_suspect(id);
-
             if (suspect.suspect_id != 0)
             {
                 display_suspect(suspect);
@@ -453,7 +487,6 @@ int main()
             cout << "Enter suspect ID to update: ";
             cin >> id;
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
             if (suspect_manager.search_suspect(id).suspect_id == 0)
             {
                 cout << "Suspect not found." << endl;
@@ -466,6 +499,7 @@ int main()
                 if (suspect_manager.update_suspect(id, updated))
                 {
                     Storage::save_suspects(suspect_manager, suspect_file);
+                    update_suspect_index(suspect_manager, index_file);
                     cout << "Suspect updated and saved successfully." << endl;
                 }
                 else
@@ -481,10 +515,10 @@ int main()
             cout << "Enter suspect ID to delete: ";
             cin >> id;
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
             if (suspect_manager.delete_suspect(id))
             {
                 Storage::save_suspects(suspect_manager, suspect_file);
+                update_suspect_index(suspect_manager, index_file);
                 cout << "Suspect deleted and saved successfully." << endl;
             }
             else
@@ -503,7 +537,6 @@ int main()
                 for (int i = 0; i < suspect_manager.get_suspect_ct(); i++)
                 {
                     Suspect suspect = suspect_manager.get_suspect(i);
-
                     if (suspect.active == 1)
                     {
                         display_suspect(suspect);
@@ -520,7 +553,6 @@ int main()
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
             Evidence item = input_evidence(id);
-
             if (crime_manager.search_case(item.case_id).case_id == 0)
             {
                 cout << "Related case does not exist or is inactive." << endl;
@@ -529,7 +561,7 @@ int main()
             {
                 relationship_manager.add_evidence(id);
                 Storage::save_evidence(evidence_manager, evidence_file);
-
+                update_evidence_index(evidence_manager, index_file);
                 cout << "Evidence added and saved successfully." << endl;
             }
             else
@@ -546,7 +578,6 @@ int main()
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
             Evidence item = evidence_manager.search_evidence(id);
-
             if (item.evidence_id != 0)
             {
                 display_evidence(item);
@@ -580,6 +611,7 @@ int main()
                 else if (evidence_manager.update_evidence(id, updated))
                 {
                     Storage::save_evidence(evidence_manager, evidence_file);
+                    update_evidence_index(evidence_manager, index_file);
                     cout << "Evidence updated and saved successfully." << endl;
                 }
                 else
@@ -599,6 +631,7 @@ int main()
             if (evidence_manager.delete_evidence(id))
             {
                 Storage::save_evidence(evidence_manager, evidence_file);
+                update_evidence_index(evidence_manager, index_file);
                 cout << "Evidence deleted and saved successfully." << endl;
             }
             else
@@ -617,7 +650,6 @@ int main()
                 for (int i = 0; i < evidence_manager.get_evidence_ct(); i++)
                 {
                     Evidence item = evidence_manager.get_evidence(i);
-
                     if (item.active == 1)
                     {
                         display_evidence(item);

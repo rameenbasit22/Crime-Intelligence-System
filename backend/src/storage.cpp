@@ -1,5 +1,7 @@
 #include "storage.h"
 #include <fstream>
+#include <cstdint>
+#include <cstring>
 using namespace std;
 
 bool Storage::save_cases(CrimeManager &manager, const char *filename)
@@ -326,6 +328,65 @@ bool Storage::load_relationships(RelationshipManager &manager, const char *filen
             (NodeType)type2,
             id2
         );
+    }
+    file.close();
+    return true;
+}
+bool Storage::append_index(int record_type, int record_id,long long file_position, bool active,
+    const char *filename)
+{
+    fstream file(filename, ios::in | ios::out | ios::binary);
+    if (!file.is_open())
+    {
+        ofstream file1(filename, ios::out | ios::binary);
+        if (!file1.is_open())
+        {
+            return false;
+        }
+        char magic[4] = {'I', 'N', 'D', 'X'};
+        int version = 1;
+        file1.write(magic, 4);
+        file1.write((char *)&version, sizeof(version));
+
+        if (!file1.good())
+        {
+            file1.close();
+            return false;
+        }
+        file1.close();
+
+        file.open(filename, ios::in | ios::out | ios::binary);
+        if (!file.is_open())
+        {
+            return false;
+        }
+    }
+
+    char magic[4];
+    int version;
+    file.read(magic, 4);
+    file.read((char *)&version, sizeof(version));
+    if (!file.good() ||
+        magic[0] != 'I' || magic[1] != 'N' ||
+        magic[2] != 'D' || magic[3] != 'X' ||
+        version != 1)
+    {
+        file.close();
+        return false;
+    }
+    file.clear();
+    file.seekp(0, ios::end);
+    uint8_t active_status = active ? 1 : 0;
+
+    file.write((char *)&record_type, sizeof(record_type));
+    file.write((char *)&record_id, sizeof(record_id));
+    file.write((char *)&file_position, sizeof(file_position));
+    file.write((char *)&active_status, sizeof(active_status));
+
+    if (!file.good())
+    {
+        file.close();
+        return false;
     }
     file.close();
     return true;
