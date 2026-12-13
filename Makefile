@@ -1,4 +1,3 @@
-
 CXX = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -Ibackend/include
 
@@ -13,7 +12,8 @@ SOURCES = backend/src/main.cpp \
           backend/src/avl.cpp \
           backend/src/bloom_filter.cpp \
           backend/src/relationship.cpp \
-          backend/src/graph.cpp
+          backend/src/graph.cpp \
+          backend/src/dashboard.cpp
 
 TARGET = crime_system.exe
 
@@ -27,4 +27,3 @@ clean:
 	del $(TARGET)
 
 .PHONY: all run clean
-

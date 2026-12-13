@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <limits>
 #include "crime_manager.h"
@@ -6,7 +5,7 @@
 #include "evidence_manager.h"
 #include "storage.h"
 #include "relationship.h"
-
+#include "dashboard.h"
 using namespace std;
 
 CrimeCase input_case(int id)
@@ -270,7 +269,12 @@ int main()
     {
         cout << "No existing relationships loaded." << endl;
     }
-
+    export_dashboard_data(
+    crime_manager,
+    suspect_manager,
+    evidence_manager,
+    relationship_manager
+    );
     int choice;
 
     do
@@ -817,6 +821,12 @@ int main()
         {
             cout << "Invalid choice. Try again." << endl;
         }
+        export_dashboard_data(
+            crime_manager,
+            suspect_manager,
+            evidence_manager,
+            relationship_manager
+        );
 
     } while (choice != 0);
     return 0;
