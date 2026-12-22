@@ -1,8 +1,9 @@
 #ifndef AUTH_H
 #define AUTH_H
 #include <string>
+using namespace std;
 
-std::string make_salt();
-std::string hash_password(const std::string &password, const std::string &salt);
-std::string make_token();
+string make_salt();
+string hash_password(const string &password, const string &salt);
+string make_token();
 #endif
