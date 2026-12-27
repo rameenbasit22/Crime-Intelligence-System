@@ -1,0 +1,28 @@
+CXX = g++
+CXXFLAGS = -std=c++17 -Wall -Wextra -Ibackend/include -Ithird_party -pthread
+SERVER_SOURCES = $(wildcard backend/src/server_*.cpp backend/src/handlers_*.cpp)
+SOURCES = $(filter-out backend/src/main.cpp backend/src/dashboard.cpp $(SERVER_SOURCES), $(wildcard backend/src/*.cpp))
+OBJECTS = $(patsubst backend/src/%.cpp, build/%.o, $(SOURCES))
+SERVER_OBJECTS = $(patsubst backend/src/%.cpp, build/%.o, $(SERVER_SOURCES))
+ALL_TESTS = file_header user_storage hash_table circular_queue request_worker auth_service config action_limiter response_board history_list skip_list history_storage history_log huffman archive_store undo_stack urgent_heap case_service
+TESTS = $(foreach t,$(ALL_TESTS),$(if $(wildcard tests/$(t)_test.cpp),$(t)))
+
+all: build/server
+
+build/%.o: backend/src/%.cpp
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+build/server: $(SERVER_OBJECTS) $(OBJECTS)
+	$(CXX) $(CXXFLAGS) $^ -o $@
+
+build/%_test: tests/%_test.cpp $(OBJECTS)
+	$(CXX) $(CXXFLAGS) $^ -o $@
+
+test: $(patsubst %, build/%_test, $(TESTS))
+	@for t in $(TESTS); do ./build/$${t}_test || exit 1; done
+
+clean:
+	rm -rf build
+
+.PHONY: all test clean

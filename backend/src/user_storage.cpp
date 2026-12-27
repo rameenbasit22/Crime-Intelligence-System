@@ -8,6 +8,12 @@ static const char *MAGIC = "USER";
 static const int32_t VERSION = 1;
 static const int HEADER_SIZE = sizeof(FileHeader);
 
+static bool file_exists(const char *filename)
+{
+    ifstream in(filename, ios::binary);
+    return in.is_open();
+}
+
 static bool read_count(const char *filename, int32_t &count)
 {
     ifstream in(filename, ios::binary);
@@ -32,7 +38,14 @@ static bool write_count(fstream &file, int32_t count)
 bool UserStorage::append_user(const User &user, const char *filename)
 {
     int32_t count = 0;
-    if (!read_count(filename, count))
+    if (file_exists(filename))
+    {
+        if (!read_count(filename, count))
+        {
+            return false;
+        }
+    }
+    else
     {
         ofstream create(filename, ios::binary);
         if (!create.is_open() || !write_header(create, MAGIC, VERSION, 0))
@@ -40,7 +53,6 @@ bool UserStorage::append_user(const User &user, const char *filename)
             return false;
         }
         create.close();
-        count = 0;
     }
 
     fstream file(filename, ios::in | ios::out | ios::binary);

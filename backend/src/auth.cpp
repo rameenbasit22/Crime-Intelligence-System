@@ -32,14 +32,7 @@ string hash_password(const string &password, const string &salt)
             h = h * 1099511628211ULL;
         }
     }
-
-    const char *hex = "0123456789abcdef";
-    string out;
-    for (int i = 15; i >= 0; i--)
-    {
-        out = out + hex[(h >> (i * 4)) & 0xf];
-    }
-    return out;
+    return to_string(h);
 }
 
 string make_token()

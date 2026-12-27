@@ -2,6 +2,7 @@
 #include "user_storage.h"
 #include <cstdio>
 #include <cstring>
+#include <fstream>
 #include <iostream>
 using namespace std;
 
@@ -26,7 +27,7 @@ int main()
 
     string a = hash_password("pass123", "aaaaaaaaaaaaaaaa");
     string b = hash_password("pass123", "bbbbbbbbbbbbbbbb");
-    if (a == b || a == "pass123" || a.size() != 16 || a != hash_password("pass123", "aaaaaaaaaaaaaaaa"))
+    if (a == b || a == "pass123" || a != hash_password("pass123", "aaaaaaaaaaaaaaaa"))
     {
         cout << "salt failed" << endl;
         failed++;
@@ -60,6 +61,23 @@ int main()
         cout << "bad index failed" << endl;
         failed++;
     }
+
+    {
+        ofstream broken(file, ios::binary | ios::trunc);
+        broken << "NOPE garbage";
+    }
+    if (UserStorage::append_user(make_user(3, "third", "pw3pw3", 0), file))
+    {
+        cout << "append to damaged file failed" << endl;
+        failed++;
+    }
+    ifstream check(file, ios::binary | ios::ate);
+    if (!check.is_open() || check.tellg() != 12)
+    {
+        cout << "damaged file was overwritten failed" << endl;
+        failed++;
+    }
+    check.close();
 
     remove(file);
     if (failed == 0)

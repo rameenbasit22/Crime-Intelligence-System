@@ -50,7 +50,10 @@ void RequestWorker::run()
         Request request;
         {
             unique_lock<mutex> guard(lock);
-            wake.wait(guard, [this] { return !queue.is_empty() || !running; });
+            while (queue.is_empty() && running)
+            {
+                wake.wait(guard);
+            }
             if (queue.is_empty())
             {
                 return;
